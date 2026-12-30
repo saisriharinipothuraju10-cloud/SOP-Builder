@@ -86,10 +86,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
     });
     if (error) {
-      if (error.message.includes('Invalid login')) {
+      if (error.message.includes('Invalid login') || error.status === 400) {
         return { error: 'Invalid email or password. Please try again.' };
       }
-      return { error: error.message };
+      if (error.message.includes('Email not confirmed')) {
+        return { error: 'Please confirm your email address before signing in.' };
+      }
+      return { error: 'Could not sign in. Please try again in a moment.' };
     }
     return { error: null };
   }
@@ -108,13 +111,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     });
     if (error) {
-      if (error.message.includes('already registered')) {
-        return { error: 'An account with this email already exists.', needsConfirmation: false };
+      if (error.message.includes('already registered') || error.message.includes('already exists')) {
+        return { error: 'An account with this email already exists. Try signing in instead.', needsConfirmation: false };
       }
-      if (error.message.toLowerCase().includes('password')) {
+      if (error.message.includes('weak_password') || error.message.toLowerCase().includes('weak')) {
+        return {
+          error: 'That password is too common or easy to guess. Please choose a longer password with a mix of letters, numbers, and symbols.',
+          needsConfirmation: false,
+        };
+      }
+      if (error.message.includes('Password') && error.message.toLowerCase().includes('characters')) {
         return { error: error.message, needsConfirmation: false };
       }
-      return { error: error.message, needsConfirmation: false };
+      if (error.message.includes('valid email')) {
+        return { error: 'Please enter a valid email address.', needsConfirmation: false };
+      }
+      return { error: 'Could not create the account. Please try again in a moment.', needsConfirmation: false };
     }
     if (data.session === null && data.user) {
       return { error: null, needsConfirmation: true };

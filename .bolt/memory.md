@@ -2,37 +2,39 @@
 
 ## Product intent & audience
 
-- SOP Builder for Teams Productivity: centralized platform to create, manage, approve, update, and share Standard Operating Procedures; audience is organizations/teams across roles (Admin, Manager, Employee).
-- Full workflow app, production-quality demo: dashboard, SOP library, rich-text editor, approval queue, versioning, comments, notifications, PDF export, admin panel.
-- Stack: Vite + React, Tailwind, lucide-react icons, `@/` path alias. Realistic seed data (4 departments, 6 SOPs across workflow stages).
+- SOP Builder for Teams Productivity: centralized platform to create, manage, approve, update, and share SOPs; audience is teams/organizations across roles (Admin, Manager, Employee).
+- Full workflow app: dashboard, SOP library, rich-text editor, approval queue, versioning, comments, notifications, PDF export, admin panel.
+- Stack: Vite + React + TypeScript, Tailwind, lucide-react, `@/` path alias. Backend is Supabase (PostgreSQL + auth + server-side policies/RLS) — real DB operations, not static screens.
+- User's broader ambition: full-stack, production-grade app (not just visual demo); pasted review suggested Java Spring Boot + MySQL — rejected as impossible in this browser-only environment; Supabase covers that backend role.
 
 ## Brand personality & voice
 
-- Professional, polished SaaS product feel; helpful and team-oriented.
-- Demo accounts for the three roles; sign-in screen offers one-click credential cards (credentials stored securely, never in memory).
+- Professional, polished SaaS feel; helpful and team-oriented.
+- Sign-in offers one-click demo credential cards for the three roles (credentials live in secure storage only, never in code/memory).
 
 ## Visual design & UX direction
 
 - Emerald-and-slate SaaS aesthetic with light/dark mode; responsive mobile → desktop.
 - Dashboard: stat cards (total/approved/pending/rejected/draft), status breakdown chart, recent activity, recently updated SOPs. Watch icon contrast on pale backgrounds.
-- Library: keyword search plus filters (status, department, category) and sorting; rows open detail.
-- Editor: rich text (headings, bold, numbered steps, quotes, undo) via Tailwind typography plugin; title, summary, department, category.
-- Detail: version history with side-by-side version compare, threaded comments.
+- Library: keyword search plus filters (status, department, category) and sorting.
+- Editor: rich text via Tailwind typography plugin; title, summary, department, category.
+- Detail: version history with side-by-side compare, threaded comments, PDF export.
 - Live notification bell with unread badge + notifications page.
 
 ## Decisions, constraints & rationale
 
-- Approval workflow: employees submit drafts; managers/admins approve, reject, or request changes with a note; rejected/changes-requested SOPs can be revised and resubmitted (re-enters queue).
-- Every save creates a new version with a change description; versions keep author, date, change note.
-- Approved SOPs export as formatted PDF (download/share).
-- Admin panel (admin only): user role changes, department assignment, add/remove departments.
-- Toast system: component renamed `ToastStack` so `Toast` type name stays free.
-- App.tsx rebuilt cleanly after a syntax error; build and typecheck currently pass.
-- Auth exists (sign-in, three role-based demo accounts); keep credentials in secure storage, never in code/memory.
-- Runtime click-through not yet verified — only build/DB setup confirmed.
+- Approval workflow: employees submit drafts; managers/admins approve, reject, or request changes with a note; rejected SOPs can be revised and resubmitted.
+- Every save creates a new version with author, date, change note.
+- Admin panel: role changes, department assignment, add/remove departments.
+- Backend enforced via Supabase: DB functions restricted to auth context (not web-callable), audit-log insert policy tightened — security review reports zero findings; do not reintroduce permissive policies.
+- Demo accounts were recreated after sign-in failed ("Database error finding user"); passwords meet auth requirements (min 12 chars, no breached passwords). Never store credentials in memory.
+- Friendly client-side error messages for auth failures; signup creates profile row via DB trigger (verified working with a test user).
+- Toast component named `ToastStack` to keep `Toast` type name free.
+- Build and typecheck pass; runtime sign-in still awaiting user verification in preview.
 
 ## Open questions & assumptions
 
-- Any further features desired (e.g., search within SOP bodies, approval delegation, audit log)?
-- Dark mode default preference and exact brand palette refinement?
-- Whether PDF export needs templating/branding customization.
+- User may still push for Java backend — reiterate environment constraint if raised.
+- Advanced features from pasted plan (AI SOP generator, quality scoring, interactive execution, assessments, change impact analysis, analytics) not yet built — candidates for next work.
+- PDF export templating/branding needs? Dark mode default and palette refinement?
+- Automated tests: no test suite yet.
